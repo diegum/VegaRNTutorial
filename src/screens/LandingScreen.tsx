@@ -1,0 +1,112 @@
+import React, {useEffect, useState} from 'react';
+import {FlatList, StyleSheet, Text, View} from 'react-native';
+
+import {TVFocusGuideView} from '@amazon-devices/react-native-kepler';
+
+import Header from '../components/Header';
+import VideoCard from '../components/VideoCard';
+
+const LandingScreen = () => {
+  const [islandVideos, setIslandVideos] = useState<IVideo[]>([]);
+  const [underwaterVideos, setUnderwaterVideos] = useState<IVideo[]>([]);
+
+  const url = 'https://d2ob7xfxpe6plv.cloudfront.net/TestData.json';
+
+  const getAllVideos = () => {
+    fetch(url)
+      .then((response) => response.json())
+      .then((data) => {
+        const islands = data.testData.filter(
+          (video: IVideo) =>
+            video.categories && video.categories.includes('Costa Rica Islands'),
+        );
+
+        const underwater = data.testData.filter(
+          (video: IVideo) =>
+            video.categories &&
+            video.categories.includes('Costa Rica Underwater'),
+        );
+
+        setIslandVideos(islands);
+        setUnderwaterVideos(underwater);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  useEffect(() => {
+    getAllVideos();
+  }, []);
+
+  return (
+    <>
+      <Header />
+      <TVFocusGuideView autoFocus={true}>
+        <Text style={styles.categoryTitle}>Costa Rica Islands</Text>
+        <FlatList
+          horizontal
+          data={islandVideos}
+          renderItem={({item}) => (
+            <View>
+              <VideoCard
+                key={item.id}
+                title={item.title}
+                description={item.description}
+                imgURL={item.imgURL}
+                pressFunction={() => {}}
+              />
+            </View>
+          )}
+        />
+      </TVFocusGuideView>
+      <TVFocusGuideView autoFocus={true}>
+        <Text style={styles.categoryTitle}>Costa Rica Underwater</Text>
+        <FlatList
+          horizontal
+          data={underwaterVideos}
+          renderItem={({item}) => (
+            <View>
+              <VideoCard
+                key={item.id}
+                title={item.title}
+                description={item.description}
+                imgURL={item.imgURL}
+                pressFunction={() => {}}
+              />
+            </View>
+          )}
+        />
+      </TVFocusGuideView>
+    </>
+  );
+};
+
+interface IVideo {
+  id: string;
+  title: string;
+  description: string;
+  duration: number;
+  thumbURL: string;
+  imgURL: string;
+  videoURL: string;
+  categories: string[];
+  channel_id: number;
+}
+
+const styles = StyleSheet.create({
+  flatList: {
+    padding: 10,
+  },
+  itemContainer: {
+    margin: 10,
+  },
+  categoryTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+    marginLeft: 30,
+  },
+});
+
+export default LandingScreen;
