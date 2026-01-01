@@ -3,10 +3,9 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 
 import {TVFocusGuideView} from '@amazon-devices/react-native-kepler';
 
-import Header from '../components/Header';
-import VideoCard from '../components/VideoCard';
+import {Header, VideoCard} from '../components';
 
-const LandingScreen = () => {
+const LandingScreen = ({navigation}: any) => {
   const [islandVideos, setIslandVideos] = useState<IVideo[]>([]);
   const [underwaterVideos, setUnderwaterVideos] = useState<IVideo[]>([]);
 
@@ -54,7 +53,9 @@ const LandingScreen = () => {
                 title={item.title}
                 description={item.description}
                 imgURL={item.imgURL}
-                pressFunction={() => {}}
+                pressFunction={() =>
+                  navigation.navigate('VideoDetailScreen', {video: item})
+                }
               />
             </View>
           )}
@@ -72,7 +73,9 @@ const LandingScreen = () => {
                 title={item.title}
                 description={item.description}
                 imgURL={item.imgURL}
-                pressFunction={() => {}}
+                pressFunction={() =>
+                  navigation.navigate('VideoDetailScreen', {video: item})
+                }
               />
             </View>
           )}
